@@ -4,12 +4,12 @@ import java.io.ByteArrayOutputStream;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 public class PdfGenerator {
-  public byte[] createPDF(String html) throws Exception {
+  public static byte[] createPDF() throws Exception {
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
     PdfRendererBuilder builder = new PdfRendererBuilder();
 
-    builder.withHtmlContent(html, null);
+    builder.withHtmlContent(ReportHTMLGenerator.gerarHtml(1), null);
     builder.toStream(outputStream);
     builder.run();
 

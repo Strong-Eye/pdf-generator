@@ -1,12 +1,13 @@
 package school.sptech.service;
 
-import com.google.gson.Gson;
+import com.google.gson.*;
 import school.sptech.model.Radar;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 public class RadarApiService {
   private final HttpClient httpClient;
@@ -19,8 +20,8 @@ public class RadarApiService {
     this.gson = new Gson();
   }
 
-  public Radar getLastPredict(int empresaId) throws Exception {
-    String endpoint = API_URL + "/empresas" + empresaId + "/ultima-leitura";
+  public Radar getRadarsFromEnterprise(Integer empresaId, Integer radarId) throws Exception {
+    String endpoint =  "https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com" + "/empresas/" + empresaId + "/previsao";
 
     HttpRequest request = HttpRequest.newBuilder()
       .uri(URI.create(endpoint))
@@ -40,6 +41,16 @@ public class RadarApiService {
       );
     }
 
-    return gson.fromJson(response.body(), Radar.class);
+    JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+    JsonArray data = json.getAsJsonArray("dados");
+
+    Radar[] radars = gson.fromJson(data, Radar[].class);
+
+    for(Radar radar : radars) {
+      if(radar.getIdRadar().equals(radarId)) {
+        return radar;
+      }
+    }
+    return null;
   }
 }

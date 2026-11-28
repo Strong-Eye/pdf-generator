@@ -1,22 +1,245 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"/>
     <title>Relatório Strong-Eye</title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 35px 40px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #263445;
+            font-size: 11px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background-color: #142D4E;
+            color: #FFFFFF;
+            padding: 22px 25px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #C4D5E8;
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .report-title {
+            font-size: 19px;
+            color: #142D4E;
+            margin-top: 28px;
+            margin-bottom: 6px;
+        }
+
+        .report-description {
+            color: #718096;
+            font-size: 10px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            color: #142D4E;
+            font-weight: bold;
+            border-bottom: 2px solid #DCE5EF;
+            padding-bottom: 8px;
+            margin-top: 22px;
+            margin-bottom: 13px;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .info-table td {
+            width: 50%;
+            padding: 13px;
+            background-color: #F3F6FA;
+            border: 3px solid #FFFFFF;
+        }
+
+        .info-label {
+            color: #718096;
+            font-size: 9px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            color: #142D4E;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .uuid {
+            font-size: 10px;
+        }
+
+        .prediction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .prediction-table thead {
+            display: table-header-group;
+        }
+
+        .prediction-table th {
+            background-color: #142D4E;
+            color: #FFFFFF;
+            padding: 12px 9px;
+            text-align: left;
+            font-size: 10px;
+        }
+
+        .prediction-table td {
+            padding: 11px 9px;
+            border-bottom: 1px solid #E5EAF0;
+            font-size: 10px;
+        }
+
+        .prediction-table tr:nth-child(even) {
+            background-color: #F5F7FA;
+        }
+
+        .status {
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-ok {
+            color: #16804A;
+        }
+
+        .status-alert {
+            color: #C0392B;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            background-color: #F5F7FA;
+        }
+
+        .legend {
+            margin-top: 17px;
+            padding: 12px;
+            background-color: #F3F6FA;
+            color: #526174;
+            font-size: 9px;
+        }
+
+        .legend strong {
+            color: #142D4E;
+        }
+
+        .footer {
+            margin-top: 35px;
+            padding-top: 12px;
+            border-top: 1px solid #DCE5EF;
+            color: #8A97A8;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        .page-break {
+            page-break-inside: avoid;
+        }
+    </style>
 </head>
+
 <body>
 
-<h1>Relatório de Monitoramento</h1>
+<!-- CABEÇALHO -->
+<div class="header">
+    <p class="brand">STRONG-EYE</p>
+    <p class="subtitle">
+        Sistema de monitoramento e análise preditiva de radares
+    </p>
+</div>
 
-<h2>Radar: {{RADAR_ID}}</h2>
+<!-- TÍTULO -->
+<h1 class="report-title">
+    Relatório de Previsões
+</h1>
 
-<p>Modelo: {{MODELO}}</p>
+<p class="report-description">
+    Histórico das previsões de utilização dos componentes monitorados.
+</p>
 
-<p>Data da leitura: {{DATA_LEITURA}}</p>
+<!-- IDENTIFICAÇÃO DO RADAR -->
+<h2 class="section-title">
+    Identificação do equipamento
+</h2>
 
-<h3>Componentes</h3>
+<table class="info-table">
+    <tr>
+        <td>
+            <div class="info-label">MODELO DO RADAR</div>
+            <div class="info-value">{{MODELO}}</div>
+        </td>
 
-{{COMPONENTES}}
+        <td>
+            <div class="info-label">UUID DO RADAR</div>
+            <div class="info-value uuid">{{UUID}}</div>
+        </td>
+    </tr>
+</table>
+
+<!-- PREVISÕES -->
+<h2 class="section-title">
+    Previsões dos componentes
+</h2>
+
+<p class="report-description">
+    A tabela apresenta os valores previstos para cada componente
+    e indica se o limite configurado foi ultrapassado.
+</p>
+
+<table class="prediction-table">
+    <thead>
+    <tr>
+        <th>Componente</th>
+        <th>Gatilho de alerta</th>
+        <th>Data prevista</th>
+        <th>Valor previsto</th>
+        <th>Estourou?</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    {{PREVISOES}}
+    </tbody>
+</table>
+
+<!-- LEGENDA -->
+<div class="legend">
+    <strong>Legenda:</strong>
+    <span style="color: #16804A;">● Não estourou</span>
+    <span style="color: #C0392B;">● Limite ultrapassado</span>
+</div>
+
+<!-- RODAPÉ -->
+<div class="footer">
+    STRONG-EYE | Relatório gerado automaticamente
+    <br/>
+    Data de geração: {{DATA_GERACAO}}
+</div>
 
 </body>
 </html>

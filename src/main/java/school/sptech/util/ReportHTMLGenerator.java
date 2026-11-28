@@ -1,13 +1,16 @@
 package school.sptech.util;
 
+import school.sptech.model.Component;
+import school.sptech.model.Prediction;
 import school.sptech.model.Radar;
+import school.sptech.service.RadarApiService;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 public class ReportHTMLGenerator {
-  public String gerarHtml(Radar radar) throws Exception {
-    InputStream inputStream = getClass().getClassLoader().getResourceAsStream("templates/relatorio.html");
+  public static String gerarHtml(Integer idRadar) throws Exception {
+    InputStream inputStream = ReportHTMLGenerator.class.getClassLoader().getResourceAsStream("templates/relatorio.html");
 
     String html;
 
@@ -17,5 +20,49 @@ public class ReportHTMLGenerator {
         StandardCharsets.UTF_8
       );
     }
+    RadarApiService radarApiService = new RadarApiService();
+
+    Radar radar = radarApiService.getRadarsFromEnterprise(1, idRadar);
+
+    html = html.replace("{{MODELO}}", radar.getModel());
+    html = html.replace("{{UUID}}", radar.getUuid());
+
+    StringBuilder previsoesHtml = new StringBuilder();
+
+    for(Component component : radar.getComponents()) {
+      for (Prediction previsao : component.getPredictions()) {
+
+        String status = previsao.getIsExceeded() ? "SIM" : "NÃO";
+
+        String classeStatus = previsao.getIsExceeded()
+                ? "status-alert"
+                : "status-ok";
+
+        previsoesHtml.append("""
+                <tr>
+                  <td>%s</td>
+                  <td>%s</td>
+                  <td>%s</td>
+                  <td>%s%%</td>
+                  <td class="status %s">%s</td>
+                </tr>
+                """.formatted(
+                component.getName(),
+                component.getParameter(),
+                previsao.getDate(),
+                previsao.getPredictedValue(),
+                classeStatus,
+                status
+        ));
+      }
+    }
+
+    html = html.replace(
+      "{{PREVISOES}}",
+      previsoesHtml.toString()
+    );
+
+    return html;
+
   }
 }
