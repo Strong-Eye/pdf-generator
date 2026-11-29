@@ -13,8 +13,6 @@ public class RadarApiService {
   private final HttpClient httpClient;
   private final Gson gson;
 
-  private final String API_URL = System.getenv("RADAR_API_URL");
-
   public RadarApiService() {
     this.httpClient = HttpClient.newHttpClient();
     this.gson = new Gson();

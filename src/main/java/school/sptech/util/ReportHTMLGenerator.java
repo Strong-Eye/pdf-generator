@@ -7,9 +7,12 @@ import school.sptech.service.RadarApiService;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.TimeZone;
 
 public class ReportHTMLGenerator {
-  public static String gerarHtml(Integer idRadar) throws Exception {
+  public static String gerarHtml(Integer idEmpresa, Integer idRadar) throws Exception {
     InputStream inputStream = ReportHTMLGenerator.class.getClassLoader().getResourceAsStream("templates/relatorio.html");
 
     String html;
@@ -22,7 +25,7 @@ public class ReportHTMLGenerator {
     }
     RadarApiService radarApiService = new RadarApiService();
 
-    Radar radar = radarApiService.getRadarsFromEnterprise(1, idRadar);
+    Radar radar = radarApiService.getRadarsFromEnterprise(idEmpresa, idRadar);
 
     html = html.replace("{{MODELO}}", radar.getModel());
     html = html.replace("{{UUID}}", radar.getUuid());
@@ -62,7 +65,17 @@ public class ReportHTMLGenerator {
       previsoesHtml.toString()
     );
 
-    return html;
+    Date today = new Date();
+    SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+    formatter.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
 
+    String todayDate = formatter.format(today);
+
+    html = html.replace(
+            "{{DATA_GERACAO}}",
+            todayDate
+    );
+
+    return html;
   }
 }
